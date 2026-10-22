@@ -1,10 +1,18 @@
 "use client";
 
-import { useMemo } from "react";
-import { Inbox, CalendarDays, CalendarRange, ListTodo } from "lucide-react";
+import { useMemo, useState } from "react";
+import {
+  Inbox,
+  CalendarDays,
+  CalendarRange,
+  ListTodo,
+  Plus,
+} from "lucide-react";
 
 import { useTasksContext } from "../../hooks/Tasks/useTasksContext";
-import TaskItem, { Task } from "./TaskItem";
+import { useCreateTask } from "../../hooks/Tasks/useCreateTask";
+import { TaskModal } from "../ui/Modal";
+import TaskItem, { Task, isTaskCompleted } from "./TaskItem";
 
 type View = "inbox" | "today" | "upcoming" | "all";
 
@@ -56,8 +64,28 @@ const configs = {
 
 export default function TaskListPage({ view }: TaskListPageProps) {
   const { tasks } = useTasksContext();
+  const { createTask, isLoading, error } = useCreateTask();
+
+  const [showModal, setShowModal] = useState(false);
 
   const allTasks = (tasks ?? []) as Task[];
+
+  // Inbox tasks have no project; Today tasks default to today's date.
+  const newTask = {
+    title: "",
+    project_id: null,
+    description: "",
+    status: "pending",
+    priority: "medium",
+    due_date: view === "today" ? getToday() : "",
+    tags: "",
+    starred: false,
+  };
+
+  const handleCreateTask = async (task: typeof newTask) => {
+    await createTask(task);
+    setShowModal(false);
+  };
 
   const filteredTasks = useMemo(() => {
     const today = getToday();
@@ -73,11 +101,15 @@ export default function TaskListPage({ view }: TaskListPageProps) {
             task.project_id === undefined
           );
 
+        // Today also surfaces overdue tasks that are still open.
         case "today":
-          return dueDate === today;
+          return (
+            dueDate === today ||
+            (dueDate !== "" && dueDate < today && !isTaskCompleted(task))
+          );
 
         case "upcoming":
-          return dueDate > today;
+          return dueDate > today && !isTaskCompleted(task);
 
         case "all":
         default:
@@ -138,9 +170,14 @@ export default function TaskListPage({ view }: TaskListPageProps) {
             </p>
           </div>
 
-          <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-500">
-            {filteredTasks.length}
-          </span>
+          <button
+            type="button"
+            onClick={() => setShowModal(true)}
+            className="flex cursor-pointer items-center gap-1.5 rounded-lg bg-sky-500 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-sky-600"
+          >
+            <Plus size={14} />
+            Add task
+          </button>
         </div>
 
         {/* TASK LIST */}
@@ -163,6 +200,18 @@ export default function TaskListPage({ view }: TaskListPageProps) {
           </div>
         )}
       </div>
+
+      {showModal && (
+        <TaskModal
+          showModal={showModal}
+          closeModal={() => setShowModal(false)}
+          titleModal="Create"
+          handleTask={handleCreateTask}
+          error={error}
+          loading={isLoading}
+          task={newTask}
+        />
+      )}
     </div>
   );
 }

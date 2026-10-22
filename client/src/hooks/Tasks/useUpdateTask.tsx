@@ -6,7 +6,7 @@ import { useTasksContext } from "./useTasksContext";
 type TaskUpdate = {
   id: number;
   title?: string;
-  project_id?: number | string;
+  project_id?: number | string | null;
   description?: string;
   status?: string;
   priority?: string;

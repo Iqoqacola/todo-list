@@ -15,7 +15,7 @@ export async function verifyAuth() {
   }
 
   try {
-    const response = await fetch("http://localhost:3000/api/users/me", {
+    const response = await fetch(`${process.env.INTERNAL_API_URL ?? "http://localhost:3000"}/api/users/me`, {
       method: "GET",
       headers: {
         Cookie: `token=${token}`,

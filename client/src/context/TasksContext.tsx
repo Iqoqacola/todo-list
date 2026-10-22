@@ -5,7 +5,7 @@ import { createContext, useReducer, ReactNode, Dispatch } from "react";
 export type Task = {
   id: number;
   title?: string;
-  project_id?: number;
+  project_id?: number | string | null;
   description?: string;
   priority?: string;
   due_date?: string;

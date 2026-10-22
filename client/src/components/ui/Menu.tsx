@@ -1,12 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import { useRemoveProject } from "../../hooks/Projects/useRemoveProject";
 import { useUpdateProject } from "../../hooks/Projects/useUpdateProject";
-import { ProjectModal, TaskModal } from "./Modal";
+import { ProjectModal, TaskModal, type taskType as ModalTask } from "./Modal";
 import { useRemoveTask } from "../../hooks/Tasks/useRemoveTask";
 import { useUpdateTask } from "../../hooks/Tasks/useUpdateTask";
+import type { Task } from "../../context/TasksContext";
 
 type projectType = {
   id: number;
@@ -36,9 +38,20 @@ export const MoreMenuProject = ({ project }: projectTypeProps) => {
     setOpen(false);
   };
 
-  const handleDelete = () => {
-    removeProject(project.id);
+  const router = useRouter();
+
+  const handleDelete = async () => {
     setOpen(false);
+
+    if (!window.confirm(`Delete "${project.title}" and all of its tasks?`)) {
+      return;
+    }
+
+    const removed = await removeProject(project.id);
+
+    if (removed) {
+      router.push("/dashboard");
+    }
   };
 
   const handleEditProject = async (title: string, color: string) => {
@@ -91,17 +104,7 @@ export const MoreMenuProject = ({ project }: projectTypeProps) => {
   );
 };
 
-type taskType = {
-  id: number;
-  title: string;
-  project_id: number | string;
-  description: string;
-  status: string;
-  priority: string;
-  due_date: string;
-  tags: string;
-  starred: boolean;
-};
+type taskType = Task;
 
 type taskTypeProps = {
   task: taskType;
@@ -130,7 +133,7 @@ export const MoreMenuTask = ({ task }: taskTypeProps) => {
     setOpen(false);
   };
 
-  const handleEditTask = async (task: taskType) => {
+  const handleEditTask = async (task: ModalTask) => {
     updateTask(task);
     setShowModal(false);
   };

@@ -5,7 +5,7 @@ import { useTasksContext } from "./useTasksContext";
 
 type TaskCreate = {
   title?: string;
-  project_id?: number | string;
+  project_id?: number | string | null;
   description?: string;
   status?: string;
   priority?: string;

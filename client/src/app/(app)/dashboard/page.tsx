@@ -55,9 +55,14 @@ export default function DashboardPage() {
   /*
    * TODAY
    */
-  const todayTasks = allTasks.filter(
-    (task) => getTaskDate(task.due_date) === today,
-  );
+  const todayTasks = allTasks.filter((task) => {
+    const dueDate = getTaskDate(task.due_date);
+
+    return (
+      dueDate === today ||
+      (dueDate !== "" && dueDate < today && !isTaskCompleted(task))
+    );
+  });
 
   /*
    * UPCOMING

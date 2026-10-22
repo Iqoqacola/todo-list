@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 
-const API_URL = "http://localhost:3000";
+const API_URL = process.env.INTERNAL_API_URL ?? "http://localhost:3000";
 
 export async function getAppSidebarData() {
   const cookieStore = await cookies();

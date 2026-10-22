@@ -24,7 +24,7 @@ type ProjectsAction =
     }
   | {
       type: "REMOVE_PROJECT";
-      payload: Project;
+      payload: Pick<Project, "id">;
     }
   | {
       type: "UPDATE_PROJECT";

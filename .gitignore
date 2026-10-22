@@ -32,3 +32,9 @@ out/
 *.njsproj
 *.sln
 *.sw?
+
+# TypeScript incremental build info
+*.tsbuildinfo
+
+# graphify knowledge graph output
+graphify-out/

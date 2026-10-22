@@ -25,6 +25,7 @@ services:
       - DB_NAME=prioritix
       - PORT=3000
       - JWT_SECRET=rahasia_kamu
+      - CHOKIDAR_USEPOLLING=true
     depends_on:
       - db
     volumes:
@@ -35,9 +36,11 @@ services:
     build: ./client
     container_name: prioritix-client
     ports:
-      - "5173:3000"
+      - "5173:5173"
     environment:
       - CHOKIDAR_USEPOLLING=true
+      - INTERNAL_API_URL=http://server:3000
+      - WATCHPACK_POLLING=true
     depends_on:
       - server
     volumes:

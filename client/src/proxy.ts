@@ -6,7 +6,10 @@ export function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
 
   if (token && (pathname === "/signin" || pathname === "/signup")) {
-    return NextResponse.redirect(new URL("/dashboard", request.url));
+    return new NextResponse(null, {
+      status: 307,
+      headers: { Location: "/dashboard" },
+    });
   }
 
   return NextResponse.next();

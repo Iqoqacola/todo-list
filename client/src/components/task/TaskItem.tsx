@@ -1,7 +1,9 @@
 "use client";
 
-import { CalendarDays, Star } from "lucide-react";
+import { CalendarDays, Folder, Star } from "lucide-react";
 import { useUpdateTask } from "../../hooks/Tasks/useUpdateTask";
+import { useProjectsContext } from "../../hooks/Projects/useProjectsContext";
+import { MoreMenuTask } from "../ui/Menu";
 
 export type Task = {
   id: number;
@@ -55,7 +57,11 @@ const formatDate = (date: string) => {
 export default function TaskItem({ task }: TaskItemProps) {
   const { updateTask, isLoading } = useUpdateTask();
 
+  const { projects } = useProjectsContext();
+
   const completed = isTaskCompleted(task);
+
+  const project = projects.find((item) => item.id === Number(task.project_id));
 
   const handleToggleTask = async () => {
     const newStatus = completed ? "pending" : "completed";
@@ -63,6 +69,13 @@ export default function TaskItem({ task }: TaskItemProps) {
     await updateTask({
       ...task,
       status: newStatus,
+    });
+  };
+
+  const handleToggleStar = async () => {
+    await updateTask({
+      ...task,
+      starred: !task.starred,
     });
   };
 
@@ -101,12 +114,22 @@ export default function TaskItem({ task }: TaskItemProps) {
                 {task.title}
               </p>
 
-              {task.starred && (
+              <button
+                type="button"
+                onClick={handleToggleStar}
+                disabled={isLoading}
+                title={task.starred ? "Unstar" : "Star"}
+                className="shrink-0 cursor-pointer disabled:cursor-not-allowed"
+              >
                 <Star
                   size={14}
-                  className="shrink-0 fill-amber-400 text-amber-400"
+                  className={
+                    task.starred
+                      ? "fill-amber-400 text-amber-400"
+                      : "text-slate-300 opacity-0 transition group-hover:opacity-100 hover:text-amber-400"
+                  }
                 />
-              )}
+              </button>
             </div>
 
             {/* DESCRIPTION */}
@@ -121,16 +144,20 @@ export default function TaskItem({ task }: TaskItemProps) {
             )}
           </div>
 
-          {/* PRIORITY */}
-          {task.priority && (
-            <span
-              className={`shrink-0 rounded-md px-2 py-1 text-[11px] font-medium capitalize ${priorityStyle(
-                task.priority,
-              )}`}
-            >
-              {task.priority}
-            </span>
-          )}
+          <div className="flex shrink-0 items-center gap-2">
+            {/* PRIORITY */}
+            {task.priority && (
+              <span
+                className={`rounded-md px-2 py-1 text-[11px] font-medium capitalize ${priorityStyle(
+                  task.priority,
+                )}`}
+              >
+                {task.priority}
+              </span>
+            )}
+
+            <MoreMenuTask task={task} />
+          </div>
         </div>
 
         {/* BOTTOM INFO */}
@@ -140,6 +167,14 @@ export default function TaskItem({ task }: TaskItemProps) {
               <CalendarDays size={13} />
 
               <span>{formatDate(task.due_date)}</span>
+            </div>
+          )}
+
+          {project && (
+            <div className="flex items-center gap-1 text-xs text-slate-400">
+              <Folder size={13} style={{ color: project.color || "#94a3b8" }} />
+
+              <span>{project.title}</span>
             </div>
           )}
 

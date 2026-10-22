@@ -166,9 +166,94 @@ const verifyUser = async (req, res) => {
 };
 
 
+// Update Profile
+const updateProfile = async (req, res) => {
+    const { full_name, email } = req.body;
+
+    const formattedName = String(full_name || '').trim();
+    const normalizedEmail = String(email || '').trim().toLowerCase();
+
+    try {
+        if (!formattedName || !normalizedEmail) {
+            return res.status(400).json({ error: "Name and email are required" });
+        }
+
+        const user = await User.findByPk(req.user.id);
+
+        if (!user) {
+            return res.status(404).json({ error: "User not found" });
+        }
+
+        if (normalizedEmail !== user.email) {
+            const emailExist = await User.findOne({ where: { email: normalizedEmail } });
+
+            if (emailExist) {
+                return res.status(400).json({ error: "Email already exists" });
+            }
+        }
+
+        await user.update({ full_name: formattedName, email: normalizedEmail });
+
+        return res.status(200).json({
+            message: "Profile updated",
+            user: {
+                id: user.id,
+                full_name: user.full_name,
+                email: user.email,
+                role: user.role,
+                avatar_path: user.avatar_path,
+            },
+        });
+    } catch (err) {
+        res.status(500).json({ error: err.message })
+    }
+}
+
+// Update Password
+const updatePassword = async (req, res) => {
+    const { current_password, new_password, confirm_password } = req.body;
+
+    try {
+        if (!current_password || !new_password) {
+            return res.status(400).json({ error: "All fields must be filled" });
+        }
+
+        if (new_password.length < 6) {
+            return res.status(400).json({ error: "New password must be at least 6 characters" });
+        }
+
+        if (new_password !== confirm_password) {
+            return res.status(400).json({ error: "Passwords do not match" });
+        }
+
+        const user = await User.findByPk(req.user.id);
+
+        if (!user) {
+            return res.status(404).json({ error: "User not found" });
+        }
+
+        const validPass = await bcrypt.compare(current_password, user.password_hash);
+
+        if (!validPass) {
+            return res.status(400).json({ error: "Current password is wrong" });
+        }
+
+        const salt = await bcrypt.genSalt(10);
+        const hashedPassword = await bcrypt.hash(new_password, salt);
+
+        await user.update({ password_hash: hashedPassword });
+
+        return res.status(200).json({ message: "Password updated" });
+    } catch (err) {
+        res.status(500).json({ error: err.message })
+    }
+}
+
 module.exports = {
     registerUser,
     loginUser,
     logoutUser,
-    verifyUser
+    verifyUser,
+    updateProfile,
+    updatePassword
 };

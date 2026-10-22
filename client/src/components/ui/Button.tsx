@@ -2,17 +2,9 @@ import { Calendar, CheckCircle, Circle } from "lucide-react";
 import { useUpdateTask } from "../../hooks/Tasks/useUpdateTask";
 import { MoreMenuTask } from "./Menu";
 
-type taskType = {
-  id: number;
-  title: string;
-  project_id: number | string;
-  description: string;
-  status: string;
-  priority: string;
-  due_date: string;
-  tags: string;
-  starred: boolean;
-};
+import type { Task } from "../../context/TasksContext";
+
+type taskType = Task;
 
 type TaskUpdateProps = {
   task: taskType;

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Star, X } from "lucide-react";
+import { useProjectsContext } from "../../hooks/Projects/useProjectsContext";
 
 type ProjectModalProps = {
   titleModal: string;
@@ -166,10 +167,10 @@ export const ProjectModal = ({
   );
 };
 
-type taskType = {
+export type taskType = {
   id: number;
   title: string;
-  project_id: number | string;
+  project_id: number | string | null;
   description: string;
   status: string;
   priority: string;
@@ -180,7 +181,7 @@ type taskType = {
 
 type createTaskType = {
   title?: string;
-  project_id?: number | string;
+  project_id?: number | string | null;
   description?: string;
   status?: string;
   priority?: string;
@@ -215,6 +216,9 @@ export const TaskModal = ({
   const [due_date, setDue_Date] = useState(task.due_date);
   const [tags, setTags] = useState(task.tags);
   const [starred, setStarred] = useState(task.starred);
+  const [projectId, setProjectId] = useState(task.project_id ?? "");
+
+  const { projects } = useProjectsContext();
 
   const [validationError, setValidationError] = useState<string | null>(null);
 
@@ -233,6 +237,7 @@ export const TaskModal = ({
     setDue_Date(task.due_date);
     setTags(task.tags);
     setStarred(task.starred);
+    setProjectId(task.project_id ?? "");
   }, [task]);
 
   const handelSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -259,6 +264,7 @@ export const TaskModal = ({
       due_date,
       tags,
       starred,
+      project_id: projectId === "" ? null : Number(projectId),
     } as taskType;
 
     await handleTask(updatedTask);
@@ -417,6 +423,30 @@ export const TaskModal = ({
             </div>
           </div>
 
+          {/* PROJECT */}
+          <div className="mt-4">
+            <label
+              htmlFor="task-project"
+              className="mb-2 block text-sm font-medium text-slate-700"
+            >
+              Project
+            </label>
+
+            <select
+              id="task-project"
+              value={projectId ?? ""}
+              onChange={(e) => setProjectId(e.target.value)}
+              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-100"
+            >
+              <option value="">Inbox (no project)</option>
+              {projects.map((project) => (
+                <option key={project.id} value={project.id}>
+                  {project.title}
+                </option>
+              ))}
+            </select>
+          </div>
+
           {/* DUE DATE */}
           <div className="mt-4">
             <label className="mb-2 block text-sm font-medium text-slate-700">
@@ -426,7 +456,7 @@ export const TaskModal = ({
             <input
               type="date"
               value={due_date}
-              min={today}
+              min={titleModal === "Create" ? today : undefined}
               onChange={(e) => setDue_Date(e.target.value)}
               className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-100"
             />

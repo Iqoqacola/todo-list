@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useProjectsContext } from "./useProjectsContext";
+import { useTasksContext } from "../Tasks/useTasksContext";
 
 export const useRemoveProject = () => {
   const [isLoading, setIsLoading] = useState(false);
@@ -9,6 +10,7 @@ export const useRemoveProject = () => {
   const [succes, setSucces] = useState<string | null>(null);
 
   const { dispatchProjects } = useProjectsContext();
+  const { tasks, dispatchTasks } = useTasksContext();
 
   const removeProject = async (id: number) => {
     setIsLoading(true);
@@ -28,7 +30,7 @@ export const useRemoveProject = () => {
 
       if (!response.ok) {
         setError(json.error || json.message || "Failed to remove project");
-        return;
+        return false;
       }
 
       dispatchProjects({
@@ -37,9 +39,18 @@ export const useRemoveProject = () => {
       });
 
       setSucces(json.message || "Project removed");
+
+      // The database cascades the delete to the project's tasks; mirror it locally.
+      dispatchTasks({
+        type: "SET_TASKS",
+        payload: tasks.filter((task) => task.project_id !== id),
+      });
+
+      return true;
     } catch (err) {
       console.error("Remove project failed:", err);
       setError("Failed to connect to server");
+      return false;
     } finally {
       setIsLoading(false);
     }
